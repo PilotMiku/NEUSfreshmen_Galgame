@@ -148,6 +148,22 @@ export class FallingTodos{
  }
 }
 
+// Rasterise the four binding characters at a low resolution. Keep the text underneath
+// for assistive technology and as a fallback if a 2D context isn't available.
+function pixelGlyph(letter) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 26;
+  const context = canvas.getContext('2d');
+  if (!context) return;
+  context.fillStyle = '#e8fffc';
+  context.font = 'bold 24px "PingFang SC", "Microsoft YaHei", sans-serif';
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.fillText(letter.textContent, 13, 13);
+  canvas.setAttribute('aria-hidden', 'true');
+  letter.append(canvas);
+}
+
 export class SceneEffects{
  constructor(overlay,pile,dialogue,todos,onFinished,decoration,onCue){
   this.overlay=overlay;this.heading=overlay.querySelector('[data-cinematic-title]');this.note=overlay.querySelector('[data-cinematic-note]');
@@ -181,7 +197,13 @@ export class SceneEffects{
   this.overlay.className='cinematic-overlay hidden';this.warnings.replaceChildren();document.body.classList.toggle('cinematic-scene',this.cinematic);
   if(!this.cinematic)return;
   const title=(scene.cinematicTitle||scene.text).replaceAll('{name}',name);
-  this.heading.replaceChildren();Array.from(title).forEach((letter,index)=>{const span=node('span','cinematic-letter',letter);span.style.setProperty('--letter-index',index);this.heading.append(span);});
+  this.heading.replaceChildren();
+  Array.from(title).forEach((letter, index) => {
+    const span = node('span', 'cinematic-letter', letter);
+    span.style.setProperty('--letter-index', index);
+    if (scene.effect === 'binding') pixelGlyph(span);
+    this.heading.append(span);
+  });
   this.note.textContent=scene.cinematicNote||'';
   this.overlay.className='cinematic-overlay '+scene.effect+(reduced?' finished':'');
   this.overlay.classList.toggle('effect-paused',!!this.paused);

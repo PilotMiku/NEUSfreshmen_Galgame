@@ -25,6 +25,7 @@
         <div class="scene-tint"></div>
         <div class="grain"></div>
       </div>
+      <div id="atmosphere" aria-hidden="true"><canvas></canvas></div>
       <header class="topbar">
         <!-- 校徽来源：https://www.neu.edu.cn/xygk/ddbs.htm -->
         <a class="brand" id="brand" href="#" aria-label="返回新生首页"
@@ -47,13 +48,65 @@
       <main id="home" class="home">
         <div class="cover-doodle cover-cloud" data-doodle="cloud" aria-hidden="true"></div>
         <div class="cover-doodle cover-star" data-doodle="sparkle" aria-hidden="true"></div>
-        <div class="cover-doodle cover-plane" data-doodle="plane" aria-hidden="true"></div>
+        <div class="cover-plane" aria-hidden="true">
+          <svg viewBox="0 0 285 148" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path
+              class="flight-trail"
+              d="M2 140C55 141 156 108 132 74C107 39 58 117 145 101Q189 93 228 49"
+            />
+            <g class="folded-plane" stroke="#74a4bc" stroke-width="2">
+              <path fill="#fffef6" d="M198 27L278 5L246 67L230 43Z" />
+              <path fill="#aed9ed" d="M230 43L278 5L224 36L218 56Z" />
+              <path fill="#8ebace" d="M218 56L236 52L230 43Z" />
+              <path stroke="#eba2ae" stroke-width="3" d="M253 53L243 43" />
+            </g>
+          </svg>
+        </div>
         <div class="home-copy">
           <div class="eyebrow">
             <span class="little-line"></span> NEU 生活模拟器 <span class="edition">2026 · 秋</span>
           </div>
           <div class="title-wrap">
-            <h1>新<span>生</span><i>。</i></h1>
+            <h1>
+              新<span>生</span><i>。</i>
+              <svg
+                class="title-strokes"
+                viewBox="0 0 340 162"
+                aria-hidden="true"
+                fill="none"
+                stroke-linecap="round"
+              >
+                <path
+                  class="ink-stroke"
+                  pathLength="1"
+                  d="M12 150Q113 136 286 142"
+                  stroke="#f6d690"
+                  stroke-width="8"
+                />
+                <path
+                  class="ink-stroke"
+                  pathLength="1"
+                  d="M38 156Q176 142 306 149"
+                  stroke="#efadbc"
+                  stroke-width="3"
+                />
+                <g
+                  class="title-twinkles"
+                  stroke="#dcab55"
+                  stroke-width="1.8"
+                  stroke-linejoin="round"
+                  fill="#ffe491"
+                >
+                  <path d="M285 19Q288 39 302 41Q288 43 285 62Q282 43 268 41Q282 39 285 19Z" />
+                  <path
+                    d="M313 46Q315 57 323 59Q315 61 313 72Q311 61 303 59Q311 57 313 46Z"
+                    fill="#f6b2c3"
+                    stroke="#dc8fa2"
+                  />
+                  <circle cx="307" cy="27" r="3" fill="#9dcfda" stroke="none" />
+                </g>
+              </svg>
+            </h1>
             <span class="title-note">九月，来学校报到</span>
           </div>
           <p class="home-lead">第一次离家这么远。<br />先去报到吧。</p>
@@ -72,18 +125,30 @@
             ><button id="how-to">操作说明</button><button data-chapters hidden>章节回看</button>
           </div>
         </div>
-        <figure class="cover-postcard" aria-hidden="true">
-          <img
-            src="assets/photos/campusWelcome.webp"
-            alt=""
-            decoding="async"
-            loading="lazy"
-            width="380"
-            height="250"
-          />
-          <span class="postcard-flower" data-doodle="flower"></span>
-          <figcaption>今天，开始新的故事</figcaption>
-        </figure>
+        <div class="cover-snapshots" aria-hidden="true">
+          <div class="cover-souvenir">
+            <img
+              src="assets/photos/xiaonanhu.thumb.webp"
+              width="384"
+              height="512"
+              alt=""
+              decoding="async"
+            />
+            <span data-doodle="heart"></span>
+          </div>
+          <figure class="cover-postcard">
+            <img
+              src="assets/photos/campusWelcome.webp"
+              alt=""
+              decoding="async"
+              loading="lazy"
+              width="380"
+              height="250"
+            />
+            <span class="postcard-flower" data-doodle="flower"></span>
+            <figcaption>今天，开始新的故事</figcaption>
+          </figure>
+        </div>
         <div class="photo-caption">
           <span class="photo-pin"></span><span>九月 · 校门口</span
           ><span class="photo-date">报到那天</span>
@@ -107,7 +172,9 @@
           <div class="sim-title">NEU 生活模拟器</div>
           <p id="sim-text"></p>
         </aside>
-        <div id="scene-decoration" class="scene-decoration" aria-hidden="true"></div>
+        <div id="scene-decoration" class="scene-decoration" aria-hidden="true">
+          <div class="meeting-card"><span data-doodle="flower"></span>心理班会<br />随便坐</div>
+        </div>
         <div id="todo-rain" class="todo-rain" aria-hidden="true"></div>
         <section
           id="cinematic"
@@ -116,12 +183,26 @@
           tabindex="0"
           aria-label="点击继续剧情"
         >
+          <div class="celestial-dial" aria-hidden="true">
+            <span data-doodle="sparkle"></span>
+            <span data-doodle="sparkle"></span>
+          </div>
+          <div class="cinematic-mark" aria-hidden="true">
+            <span data-doodle="plane"></span>
+            <svg viewBox="0 0 17 13" fill="currentColor">
+              <path
+                d="M3 0h3v1h2v2h1V1h2V0h3v1h2v2h1v4h-2v2h-2v2h-2v1H9v1H8v-1H6v-1H4V9H2V7H0V3h1V1h2Z"
+              />
+              <path fill="#fff" d="M3 2h3v1H4v1H3v2H2V3h1z" />
+            </svg>
+          </div>
           <div class="cinematic-heading" data-cinematic-title></div>
           <p data-cinematic-note></p>
           <small>点击 / 空格继续</small>
         </section>
         <div id="character" class="character hidden">
           <img id="character-image" alt="" />
+          <span id="reaction" aria-hidden="true"></span>
           <div class="character-tag" id="character-tag"></div>
         </div>
         <div id="phone" class="phone hidden">
@@ -181,6 +262,16 @@
         <div class="chapter-progress"><i id="chapter-progress"></i></div>
       </main>
       <main id="ending" class="ending hidden">
+        <div class="ending-photos" aria-hidden="true">
+          <figure>
+            <img src="assets/photos/trainingSky.thumb.webp" loading="lazy" alt="" />
+            <figcaption>军训那几天</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/photos/friendship.thumb.webp" loading="lazy" alt="" />
+            <figcaption>一起回去吧</figcaption>
+          </figure>
+        </div>
         <span class="ending-eyebrow">新生手账 · 第一页完成</span>
         <h2>待办没少几条，<br />但好像……<span>没那么沉了。</span></h2>
         <p>“今晚心理班会”旁边，多了一个勾。</p>
@@ -209,6 +300,7 @@
         </div>
         <small>谢谢参与这次班会。</small>
       </main>
+      <div id="tap-effect" aria-hidden="true"></div>
     </div>
     <dialog id="modal">
       <div class="modal-heading">

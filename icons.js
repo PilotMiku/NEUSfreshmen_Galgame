@@ -21,6 +21,7 @@ const paths = {
     '<path d="M12 8C5-3 0 9 8 11c-12 2-1 14 3 5-1 12 13 4 5-2 12 0 7-13-1-6 6-10-7-11-3 0Z"/><circle cx="12" cy="12" r="2.5"/>',
   leaf: '<path d="M20 3C8 2 2 6 4 14s15 8 16-11ZM4 20 16 8m-6 6V9m0 5h5"/>',
   heart: '<path d="M12 21S2 14 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 6-10 13-10 13Z"/>',
+  drop: '<path d="M19 14c0 4-3 7-7 7s-7-3-7-7S10 6 12 2c2 4 7 8 7 12Z"/><path d="M8 14q0 3 3 4"/>',
   ribbon:
     '<circle cx="12" cy="9" r="6"/><path d="m8 14-2 8 6-3 6 3-2-8m-6-5 1.3-1.3L13 9l-1.7 1.7Z"/>',
   cup: '<path d="M4 7h13v7a6 6 0 0 1-12 0L4 7Zm13 1h2a3 3 0 0 1 0 6h-2M3 22h16M7 3v1m5-1v1"/>',
@@ -75,6 +76,33 @@ export function decorateInterface() {
   document
     .querySelectorAll('[data-doodle]')
     .forEach((node) => node.replaceChildren(icon(node.dataset.doodle)));
+
+  const cover = document.getElementById('home');
+  const tap = document.getElementById('tap-effect');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  function canAnimate() {
+    return !reduced.matches && !document.body.matches('.motion-reduced, .effects-paused');
+  }
+  cover.addEventListener('pointermove', (event) => {
+    if (event.pointerType !== 'mouse' || !canAnimate()) return;
+    cover.style.setProperty('--pan-x', (event.clientX / innerWidth - 0.5) * 18 + 'px');
+    cover.style.setProperty('--pan-y', (event.clientY / innerHeight - 0.5) * 14 + 'px');
+  });
+  cover.addEventListener('pointerleave', () => {
+    cover.style.removeProperty('--pan-x');
+    cover.style.removeProperty('--pan-y');
+  });
+  document.getElementById('app').addEventListener('pointerdown', (event) => {
+    if (
+      event.button !== 0 ||
+      !event.target.closest('#dialogue, #cinematic, .choice-button, #live-next') ||
+      !canAnimate()
+    )
+      return;
+    tap.style.left = event.clientX + 'px';
+    tap.style.top = event.clientY + 'px';
+    tap.replaceChildren(document.createElement('i'), icon('sparkle'), icon('sparkle'));
+  });
 }
 const roleIcons = {
   班长: 'ribbon',
@@ -88,6 +116,13 @@ const roleIcons = {
 };
 export function decorateSpeaker(scene, character = {}) {
   const dialogue = document.getElementById('dialogue');
+  const reaction = document.getElementById('reaction');
+  const who = scene.character || scene.who;
+  if (roleIcons[who] && reaction.dataset.who !== who) {
+    reaction.dataset.who = who;
+    const gestures = { 班长: 'sparkle', 生活委员: 'drop', 组宣: 'heart', 心理委员: 'flower' };
+    reaction.replaceChildren(icon(gestures[who] || roleIcons[who]));
+  }
   dialogue.dataset.voice =
     scene.who === 'NEU生活模拟器'
       ? 'system'

@@ -36,6 +36,7 @@ export class PortraitLayer {
     this.image = image;
     this.label = label;
     this.dialogue = dialogue;
+    this.location = document.querySelector('.location-label');
     this.key = null;
     this.sequence = 0;
     this.frame = null;
@@ -58,13 +59,22 @@ export class PortraitLayer {
     const dialogue = this.dialogue.getBoundingClientRect();
     const headerBottom = document.querySelector('.topbar')?.getBoundingClientRect().bottom || 0;
     const parentTop = this.container.offsetParent?.getBoundingClientRect().top || 0;
+    // Only narrow portrait layouts stack location and character in one column.
+    // Ignore the animated entrance when measuring the available space.
+    const labelBottom =
+      this.location &&
+      innerWidth <= 760 &&
+      !matchMedia('(orientation: landscape) and (max-height:600px)').matches
+        ? parentTop + this.location.offsetTop + this.location.offsetHeight
+        : 0;
     // Frame the original artwork down to the hips, aligned with the dialogue edge.
     let width, visibleHeight;
     if (this.container.dataset.portrait === 'image') {
       const hipRatio = (this.image.naturalHeight / this.image.naturalWidth) * this.hipFraction;
       const desiredWidth =
         innerWidth <= 760 ? Math.min(280, innerWidth * 0.62) : Math.min(330, innerWidth * 0.22);
-      visibleHeight = Math.min(desiredWidth * 1.3, Math.max(60, dialogue.top - headerBottom - 30));
+      const topLimit = Math.max(headerBottom + 30, labelBottom + 10);
+      visibleHeight = Math.min(desiredWidth * 1.3, Math.max(60, dialogue.top - topLimit));
       width = visibleHeight / hipRatio;
       this.container.style.setProperty('--portrait-width', width + 'px');
       this.container.style.setProperty(
@@ -98,6 +108,9 @@ export class PortraitLayer {
     this.echo.style.top =
       Math.max(
         headerBottom + 8,
+        labelBottom && left < this.location.offsetLeft + this.location.offsetWidth
+          ? labelBottom + 4
+          : 0,
         this.container.offsetTop + parentTop - visibleHeight * (style.y ?? 0.16),
       ) -
       parentTop +

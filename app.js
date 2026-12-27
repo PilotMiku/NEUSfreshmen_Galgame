@@ -15,6 +15,7 @@ import { TodoList, SceneEffects } from './scene-effects.js';
 import { PhoneChat, chatKinds } from './phone-chat.js';
 import { ResolvedTodos } from './resolved-todos.js';
 import { BackgroundTransition } from './background-transition.js';
+import { Atmosphere, atmosphereFor } from './atmosphere.js';
 import { createStorage } from './storage.js';
 import { loadSettings, settingsPanel } from './settings.js';
 import { savePanel } from './save-panel.js';
@@ -32,6 +33,7 @@ import {
 } from './asset-loader.js';
 const $ = (id) => document.getElementById(id),
   sound = new Soundtrack();
+const atmosphere = new Atmosphere($('atmosphere'), $('cinematic'));
 const portraits = new PortraitLayer(
   $('character'),
   $('character-image'),
@@ -76,7 +78,8 @@ const chat = new PhoneChat(
   (container) => gallery.renderAlbum('family', container, assets),
 );
 const storage = createStorage();
-let settings = loadSettings(storage, matchMedia('(prefers-reduced-motion: reduce)').matches);
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+let settings = loadSettings(storage, motionPreference.matches);
 let state = newGameState(),
   replaying = false;
 let screen = 'home',
@@ -98,6 +101,7 @@ const writer = new Typewriter(
   },
   () => {
     typing = false;
+    $('dialogue').classList.remove('typing');
     resolvedTodos.complete();
     if (!maybeSlideshow()) scheduleAuto();
   },
@@ -112,6 +116,7 @@ function toast(text) {
 function applySettings() {
   document.documentElement.style.setProperty('--dialogue-size', settings.font + 'px');
   document.body.classList.toggle('motion-reduced', settings.motion);
+  atmosphere.sync({ reduced: settings.motion || motionPreference.matches });
   $('sound').classList.toggle('sound-on', settings.sound);
   $('sound').setAttribute('aria-label', settings.sound ? '关闭声音' : '开启声音');
   sound.setVolume(settings.volume);
@@ -138,6 +143,7 @@ function persistSettings() {
 }
 function cleanTimers() {
   writer.stop();
+  $('dialogue').classList.remove('typing');
   autoClock.clear();
   slideshowClock.clear();
   typing = false;
@@ -334,6 +340,7 @@ function showHome() {
   cleanTimers();
   setAuto(false);
   showScreen('home');
+  atmosphere.enter('home');
   background('校门');
   sound.play('open');
   $('top-caption').textContent = '新生心理班会 · 互动剧场';
@@ -372,6 +379,8 @@ function syncPauses(force = false) {
     obscured = force || baseBlocked || gallery.open,
     blocked = screen !== 'game' || obscured;
   document.body.classList.toggle('playback-paused', blocked);
+  document.body.classList.toggle('effects-paused', obscured);
+  atmosphere.sync({ paused: obscured });
   writer.pause(blocked);
   autoClock.pause(blocked);
   slideshowClock.pause(blocked);
@@ -431,11 +440,13 @@ function typeText(text) {
   fullText = text;
   $('dialogue-text').classList.toggle('emotive-text', text.includes('¯᷄'));
   typing = true;
+  $('dialogue').classList.add('typing');
   writer.start(text, { speed: settings.speed, instant: settings.motion });
 }
 
 function showGame() {
   showScreen('game');
+  delete $('game').dataset.chapter;
   render();
 }
 function renderPortrait(scene) {
@@ -471,6 +482,8 @@ function render() {
   background(s.bg);
   sound.enter(s, settings);
   const chapter = chapters[s.chapter];
+  $('game').classList.toggle('chapter-entry', $('game').dataset.chapter !== String(s.chapter));
+  $('game').dataset.chapter = s.chapter;
   $('chapter-number').textContent = String(s.chapter + 1).padStart(2, '0');
   $('chapter-label').textContent = chapter.en;
   $('chapter-title').textContent = chapter.name + (replaying ? ' · 回看' : '');
@@ -493,6 +506,7 @@ function render() {
     String(chapterScenes.length).padStart(2, '0');
   $('chapter-progress').style.width = ((state.index + 1) / story.length) * 100 + '%';
   effects.set(s, state.name, settings.motion);
+  atmosphere.enter(atmosphereFor(s));
   $('simulator').classList.toggle('hidden', !s.sim || effects.cinematic);
   $('sim-text').textContent = (s.sim || '').replaceAll('{name}', state.name);
   renderPortrait(s);
@@ -590,6 +604,7 @@ function showEnding() {
   cleanTimers();
   setAuto(false);
   showScreen('ending');
+  atmosphere.enter('ending');
   background('文管门口');
   sound.play('shouwei');
   sound.events.enter(story[state.index]);
@@ -936,6 +951,9 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     if (screen === 'game') autoSave();
   } else resumePlayback();
+});
+motionPreference.addEventListener('change', () => {
+  atmosphere.sync({ reduced: settings.motion || motionPreference.matches });
 });
 window.addEventListener('pagehide', () => {
   if (screen === 'game') autoSave();
